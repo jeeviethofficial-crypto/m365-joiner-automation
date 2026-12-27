@@ -266,3 +266,4 @@ Because every run records exact per-step actions (`created` vs `already_exists`,
 | `n8n/joiner-workflow.json` | `pytest` validation for required nodes, `$env.N8N_API_BASE_URL` wiring, error routing, and absence of `executeCommand` / secrets | Interactive execution inside a live Docker or npm `n8n` instance |
 # m365-joiner-automation
 # m365-joiner-automation
+# m365-joiner-automation
