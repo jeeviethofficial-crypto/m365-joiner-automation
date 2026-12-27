@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome to Contoso, {{ first_name }}!</title>
+</head>
+<body style="margin:0;padding:24px;background-color:#f4f6f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1f2933;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #d9e2ec;border-radius:8px;overflow:hidden;">
+    <tr>
+      <td style="background-color:#102a43;color:#ffffff;padding:24px 28px;">
+        <h1 style="margin:0;font-size:22px;font-weight:600;">Welcome to Contoso, {{ first_name }} {{ last_name }}</h1>
+        <p style="margin:6px 0 0;font-size:14px;color:#bcccdc;">{{ department }} Department Onboarding</p>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:24px 28px;">
+        <p style="margin:0 0 16px;font-size:15px;line-height:1.5;">
+          Your Microsoft 365 account has been provisioned (approved by <strong>{{ requested_by }}</strong>). Here is a summary of your setup:
+        </p>
+
+        <table role="presentation" width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;background:#f8fafc;border:1px solid #e4e7eb;border-radius:6px;font-size:14px;margin-bottom:20px;">
+          <tr>
+            <td style="color:#52606d;width:160px;border-bottom:1px solid #e4e7eb;">Sign-in UPN</td>
+            <td style="font-weight:600;border-bottom:1px solid #e4e7eb;">{{ user_principal_name }}</td>
+          </tr>
+          <tr>
+            <td style="color:#52606d;border-bottom:1px solid #e4e7eb;">Department</td>
+            <td style="font-weight:600;border-bottom:1px solid #e4e7eb;">{{ department }}</td>
+          </tr>
+          <tr>
+            <td style="color:#52606d;border-bottom:1px solid #e4e7eb;">Access Group</td>
+            <td style="font-weight:600;border-bottom:1px solid #e4e7eb;">{{ group_name }}</td>
+          </tr>
+          <tr>
+            <td style="color:#52606d;">License</td>
+            <td style="font-weight:600;">{{ license_sku if license_sku else "Standard baseline (no add-on SKU)" }}</td>
+          </tr>
+        </table>
+
+        <div style="padding:14px 16px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:4px;margin-bottom:20px;font-size:14px;line-height:1.5;">
+          <strong>First-Time Sign-In Security Notice:</strong><br>
+          For your security, this welcome message never includes login credentials. Please activate your account and enroll MFA through our out-of-band identity portal at
+          <a href="https://id.contoso.example/activate" style="color:#1d4ed8;">https://id.contoso.example/activate</a>
+          using the one-time activation code sent separately by IT.
+        </div>
+
+        <h2 style="margin:0 0 10px;font-size:16px;color:#102a43;">{{ department }} Next Steps</h2>
+
+        {% if department == "Engineering" %}
+        <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.6;">
+          <li>Request repository access via Entra SSO in the <strong>Developer Portal</strong> (<code>https://dev.contoso.example</code>).</li>
+          <li>Follow the workstation bootstrap and SSH key setup guide in the Engineering Wiki.</li>
+          <li>Join <strong>#eng-onboarding</strong> and attend the weekly architecture overview.</li>
+        </ul>
+        {% elif department == "Finance" %}
+        <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.6;">
+          <li>Sign in to the <strong>ERP &amp; Expense Portal</strong> (<code>https://erp.contoso.example</code>) via Microsoft SSO.</li>
+          <li>Review the quarterly close calendar and procurement approval policy.</li>
+          <li>Join <strong>#finance-ops</strong> and complete mandatory audit compliance training.</li>
+        </ul>
+        {% elif department == "HR" %}
+        <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.6;">
+          <li>Access the <strong>HRIS &amp; Recruiting Suite</strong> (<code>https://people.contoso.example</code>) with your corporate UPN.</li>
+          <li>Complete employee data privacy and onboarding playbook orientation.</li>
+          <li>Join <strong>#people-ops</strong> for team introductions and weekly standups.</li>
+        </ul>
+        {% elif department == "Sales" %}
+        <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.6;">
+          <li>Launch the <strong>CRM Workspace</strong> (<code>https://crm.contoso.example</code>) using single sign-on.</li>
+          <li>Review your territory assignment and deal-desk approval workflow.</li>
+          <li>Join <strong>#sales-enablement</strong> for product demos and pitch deck resources.</li>
+        </ul>
+        {% elif department == "Operations" %}
+        <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.6;">
+          <li>Open the <strong>Operations Runbook &amp; Ticketing Portal</strong> (<code>https://ops.contoso.example</code>).</li>
+          <li>Review escalation paths and change-management windows with your lead.</li>
+          <li>Join <strong>#ops-command</strong> for daily operational handoffs.</li>
+        </ul>
+        {% else %}
+        <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.6;">
+          <li>Visit the <strong>IT Self-Service Portal</strong> (<code>https://it.contoso.example</code>) for workspace resources.</li>
+          <li>Join <strong>#new-hires</strong> to connect with your onboarding buddy.</li>
+        </ul>
+        {% endif %}
+
+        <p style="margin:16px 0 0;font-size:13px;color:#52606d;">
+          Need help? Contact the IT Service Desk at <a href="mailto:servicedesk@contoso.example" style="color:#1d4ed8;">servicedesk@contoso.example</a>.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

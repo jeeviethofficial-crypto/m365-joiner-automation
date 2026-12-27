@@ -265,3 +265,4 @@ Because every run records exact per-step actions (`created` vs `already_exists`,
 | `api/` + SQLite + `templates/welcome.html.j2` | `pytest` end-to-end against real `pwsh` in mock mode, auth (`401`/`403`/`503`), validation (`422`), arg-list safety (`shell=False`), injected `429`/permanent retry behavior, department HTML rendering, secret redaction | High-concurrency SQLite load and real SMTP delivery |
 | `n8n/joiner-workflow.json` | `pytest` validation for required nodes, `$env.N8N_API_BASE_URL` wiring, error routing, and absence of `executeCommand` / secrets | Interactive execution inside a live Docker or npm `n8n` instance |
 # m365-joiner-automation
+# m365-joiner-automation

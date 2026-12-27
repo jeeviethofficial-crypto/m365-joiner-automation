@@ -1,0 +1,15 @@
+{
+  "name": "joiner-leaver-n8n",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local npm launcher for JoinerLeaver n8n workflow (no Docker).",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0"
+  },
+  "scripts": {
+    "n8n:start": "bash ./scripts/start-n8n.sh"
+  },
+  "dependencies": {
+    "n8n": "^2.50.20"
+  }
+}

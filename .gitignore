@@ -1,0 +1,32 @@
+# Secrets and local environment overrides
+.env
+.env.*
+!.env.example
+
+# SQLite databases and local mock state
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# PowerShell / Pester test artifacts
+TestResults*.xml
+
+# Local n8n (npm)
+node_modules/
+.n8n/
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

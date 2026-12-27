@@ -1,0 +1,1 @@
+"""JoinerLeaver FastAPI service package."""

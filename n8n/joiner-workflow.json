@@ -1,0 +1,333 @@
+{
+  "name": "JoinerLeaver - M365 User Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "New Hire M365 Onboarding",
+        "formDescription": "Submit new joiner details. Manager approval is required before provisioning runs.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "First Name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Last Name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Work Email (UPN)",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Department",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "Engineering" },
+                  { "option": "Finance" },
+                  { "option": "HR" },
+                  { "option": "Sales" },
+                  { "option": "Operations" }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "License SKU (Optional)",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "" },
+                  { "option": "M365_E3_MOCK" },
+                  { "option": "M365_BUSINESS_BASIC_MOCK" },
+                  { "option": "ENTERPRISEPACK" }
+                ]
+              },
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Manager Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Dry Run (-WhatIf)",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  { "option": "false" },
+                  { "option": "true" }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111101",
+      "name": "New Hire Onboarding Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [160, 300],
+      "webhookId": "joiner-leaver-onboarding-form"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "app-approve-url",
+              "name": "approve_url",
+              "value": "={{ $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'decision=approved' }}",
+              "type": "string"
+            },
+            {
+              "id": "app-reject-url",
+              "name": "reject_url",
+              "value": "={{ $execution.resumeUrl + ($execution.resumeUrl.includes('?') ? '&' : '?') + 'decision=rejected' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111108",
+      "name": "Generate Approval Link",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [360, 300],
+      "notes": "Computes ready-to-click approve_url and reject_url (including the runtime security token) before pausing."
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111102",
+      "name": "Manager Approval Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [580, 300],
+      "webhookId": "joiner-leaver-manager-approval",
+      "notes": "Pauses workflow until the manager opens approve_url or reject_url."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-approved",
+              "leftValue": "={{ ($json.query?.decision || $json.body?.decision || '').toString().trim().toLowerCase() }}",
+              "rightValue": "approved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111103",
+      "name": "Approval Decision",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.N8N_API_BASE_URL || 'http://localhost:8000') + '/joiners' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ first_name: $('New Hire Onboarding Form').item.json['First Name'], last_name: $('New Hire Onboarding Form').item.json['Last Name'], user_principal_name: $('New Hire Onboarding Form').item.json['Work Email (UPN)'], department: $('New Hire Onboarding Form').item.json['Department'], license_sku: $('New Hire Onboarding Form').item.json['License SKU (Optional)'] || null, requested_by: $('New Hire Onboarding Form').item.json['Manager Email'], what_if: $('New Hire Onboarding Form').item.json['Dry Run (-WhatIf)'] === 'true' }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "11111111-1111-4111-8111-111111111104",
+      "name": "Provision Joiner via FastAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 200],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURE_IN_N8N_UI",
+          "name": "JoinerLeaver API Key (X-API-Key)"
+        }
+      },
+      "notes": "Configure an HTTP Header Auth credential in n8n UI with Name=X-API-Key and Value from your local .env JOINER_API_KEY. Never store the key inside this JSON."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "out-id",
+              "name": "joiner_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "out-status",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            },
+            {
+              "id": "out-upn",
+              "name": "user_principal_name",
+              "value": "={{ $json.user_principal_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111105",
+      "name": "Onboarding Succeeded",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1240, 120]
+    },
+    {
+      "parameters": {
+        "fromEmail": "automation@contoso.example",
+        "toEmail": "servicedesk@contoso.example",
+        "subject": "=[JoinerLeaver Alert] Onboarding failed for {{ $('New Hire Onboarding Form').item.json['Work Email (UPN)'] }}",
+        "emailFormat": "text",
+        "text": "=JoinerLeaver onboarding failed.\n\nUser: {{ $('New Hire Onboarding Form').item.json['Work Email (UPN)'] }}\nDepartment: {{ $('New Hire Onboarding Form').item.json['Department'] }}\nManager: {{ $('New Hire Onboarding Form').item.json['Manager Email'] }}\nError: {{ $json.error?.message || $json.message || 'Unknown API error' }}\n",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111106",
+      "name": "Send Failure Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1240, 320],
+      "credentials": {
+        "smtp": {
+          "id": "CONFIGURE_IN_N8N_UI",
+          "name": "Local SMTP Alert (Configure in n8n UI)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rej-status",
+              "name": "status",
+              "value": "rejected_by_manager",
+              "type": "string"
+            },
+            {
+              "id": "rej-upn",
+              "name": "user_principal_name",
+              "value": "={{ $('New Hire Onboarding Form').item.json['Work Email (UPN)'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111107",
+      "name": "Record Manager Rejection",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [960, 440]
+    }
+  ],
+  "connections": {
+    "New Hire Onboarding Form": {
+      "main": [
+        [
+          {
+            "node": "Generate Approval Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Approval Link": {
+      "main": [
+        [
+          {
+            "node": "Manager Approval Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manager Approval Wait": {
+      "main": [
+        [
+          {
+            "node": "Approval Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Decision": {
+      "main": [
+        [
+          {
+            "node": "Provision Joiner via FastAPI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record Manager Rejection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Provision Joiner via FastAPI": {
+      "main": [
+        [
+          {
+            "node": "Onboarding Succeeded",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
